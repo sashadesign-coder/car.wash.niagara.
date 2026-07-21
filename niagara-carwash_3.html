@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ніагара — преміальна автомийка та детейлінг, Київ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #070b0f;
+    --bg-alt: #0c131a;
+    --panel: #111a22;
+    --panel-2: #16212b;
+    --line: rgba(206,224,231,0.10);
+    --line-strong: rgba(206,224,231,0.18);
+    --steel: #c9d6dc;
+    --text: #eef4f6;
+    --mute: #8ba0aa;
+    --mute-2: #5f727b;
+    --water: #2fc6db;
+    --water-soft: #7fe0ec;
+    --water-deep: #0f4a5c;
+    --violet: #8f83e0;
+    --amber: #e8b563;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Manrope',sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--water);color:#04141a;}
+
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  img,svg{display:block;}
+
+  .noise{
+    position:fixed;inset:0;z-index:6;pointer-events:none;
+    opacity:0.035;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* ---------- CUSTOM CURSOR ---------- */
+  body.has-custom-cursor, body.has-custom-cursor *{cursor:none !important;}
+  .cursor-dot, .cursor-ring{
+    position:fixed;top:0;left:0;pointer-events:none;z-index:9999;
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    will-change:transform;
+  }
+  .cursor-dot{
+    width:7px;height:7px;background:var(--water-soft);
+    box-shadow:0 0 10px 2px rgba(127,224,236,0.7);
+    transition:opacity .2s ease, background .2s ease;
+  }
+  .cursor-ring{
+    width:34px;height:34px;border:1.4px solid rgba(127,224,236,0.55);
+    transition:width .28s cubic-bezier(.2,.8,.2,1), height .28s cubic-bezier(.2,.8,.2,1), border-color .28s ease, background .28s ease;
+  }
+  .cursor-ring.is-hover{
+    width:58px;height:58px;border-color:var(--water-soft);
+    background:rgba(127,224,236,0.08);
+  }
+  .cursor-ring.is-down{width:26px;height:26px;}
+  .ripple{
+    position:fixed;top:0;left:0;z-index:9998;pointer-events:none;
+    width:10px;height:10px;border-radius:50%;
+    border:1px solid rgba(127,224,236,0.65);
+    transform:translate(-50%,-50%) scale(1);
+    animation:rippleOut .7s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  @keyframes rippleOut{
+    to{transform:translate(-50%,-50%) scale(9);opacity:0;}
+  }
+  @media (pointer: coarse){
+    .cursor-dot,.cursor-ring,.ripple{display:none;}
+  }
+
+  /* ---------- HERO ART ---------- */
+  .hero__art{position:absolute;inset:0;z-index:0;width:100%;height:100%;}
+  .hero__art svg{width:100%;height:100%;}
+  .hero__scrim{
+    position:absolute;inset:0;z-index:1;
+    background:radial-gradient(ellipse 70% 55% at 50% 38%, rgba(7,11,15,0.72) 0%, rgba(7,11,15,0.4) 55%, rgba(7,11,15,0.12) 100%);
+  }
+
+  .curtain-line{animation:fall linear infinite;opacity:0.7;}
+
+  .drivingCar{animation:driveThrough 12s linear infinite;}
+  .car-dirty{animation:fadeDirty 12s linear infinite;}
+  .car-clean{animation:fadeClean 12s linear infinite;opacity:0;}
+  .splash{opacity:0;transform-origin:812px 480px;animation:splashPulse 12s linear infinite;}
+
+  @keyframes driveThrough{
+    0%{transform:translateX(-480px);}
+    100%{transform:translateX(1950px);}
+  }
+  @keyframes fadeDirty{
+    0%,46%{opacity:1;}
+    54%,100%{opacity:0;}
+  }
+  @keyframes fadeClean{
+    0%,46%{opacity:0;}
+    54%,100%{opacity:1;}
+  }
+  @keyframes splashPulse{
+    0%,44%{opacity:0;transform:scale(0.6);}
+    50%{opacity:1;transform:scale(1.2);}
+    56%,100%{opacity:0;transform:scale(1.5);}
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--water-soft);
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{
+    content:"";width:16px;height:1px;background:var(--water-soft);opacity:0.7;
+  }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px clamp(20px,5vw,64px);
+    background:linear-gradient(to bottom, rgba(7,11,15,0.85), transparent);
+    backdrop-filter:blur(6px);
+  }
+  .nav__mark{
+    font-family:'Unbounded',sans-serif;
+    font-weight:800;font-size:1.15rem;letter-spacing:0.02em;
+    display:flex;align-items:center;gap:8px;
+  }
+  .nav__mark svg{width:20px;height:20px;flex-shrink:0;}
+  .nav__actions{display:flex;align-items:center;gap:14px;}
+  .nav__phone{
+    font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--mute);
+    display:none;
+  }
+  @media(min-width:640px){.nav__phone{display:inline;}}
+
+  .btn{
+    font-family:'Manrope',sans-serif;font-weight:700;font-size:0.85rem;
+    padding:11px 22px;border-radius:100px;
+    border:1px solid var(--line-strong);
+    cursor:pointer;transition:transform .25s ease, box-shadow .25s ease, background .25s ease, border-color .25s ease;
+    display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+  }
+  .btn--solid{
+    background:linear-gradient(135deg, var(--water), #1a92a8);
+    color:#04161c;border-color:transparent;
+  }
+  .btn--solid:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px rgba(47,198,219,0.55);}
+  .btn--ghost{
+    background:rgba(255,255,255,0.02);color:var(--steel);
+  }
+  .btn--ghost:hover{border-color:var(--water-soft);color:var(--water-soft);transform:translateY(-2px);}
+  .btn svg{width:15px;height:15px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    overflow:hidden;
+    padding:120px 20px 100px;
+    background:
+      radial-gradient(ellipse 60% 45% at 50% 12%, rgba(47,198,219,0.14), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 30% 85%, rgba(143,131,224,0.08), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 75% 90%, rgba(232,181,99,0.06), transparent 60%),
+      var(--bg);
+  }
+  .streaks{position:absolute;inset:0;z-index:2;overflow:hidden;}
+  .streak{
+    position:absolute;top:-40%;width:1px;height:180%;
+    background:linear-gradient(to bottom, transparent 0%, rgba(127,224,236,0.55) 40%, rgba(127,224,236,0.9) 50%, rgba(127,224,236,0.55) 60%, transparent 100%);
+    filter:blur(0.3px);
+    animation:fall linear infinite;
+    opacity:0.55;
+  }
+  @keyframes fall{
+    from{transform:translateY(-25%);}
+    to{transform:translateY(25%);}
+  }
+
+  .hero__content{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:26px;max-width:900px;}
+  .hero__title{
+    font-family:'Unbounded',sans-serif;font-weight:900;
+    font-size:clamp(3.4rem, 11vw, 8.2rem);
+    line-height:0.92;letter-spacing:-0.01em;
+    background:linear-gradient(180deg, #ffffff 0%, var(--steel) 55%, var(--water-soft) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    opacity:0;transform:translateY(24px);
+    animation:riseIn 1s cubic-bezier(.19,1,.22,1) 0.15s forwards;
+  }
+  .hero__sub{
+    font-size:clamp(1rem,2vw,1.2rem);color:var(--mute);max-width:560px;line-height:1.6;font-weight:500;
+    opacity:0;transform:translateY(16px);
+    animation:riseIn 1s cubic-bezier(.19,1,.22,1) 0.4s forwards;
+  }
+  .hero__badges{
+    display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;
+    opacity:0;transform:translateY(16px);
+    animation:riseIn 1s cubic-bezier(.19,1,.22,1) 0.6s forwards;
+  }
+  @keyframes riseIn{to{opacity:1;transform:translateY(0);}}
+
+  .rating-chip{
+    display:flex;align-items:center;gap:8px;
+    padding:9px 16px;border-radius:100px;border:1px solid var(--line-strong);
+    background:rgba(255,255,255,0.03);font-family:'JetBrains Mono',monospace;font-size:0.85rem;
+  }
+  .stars{position:relative;display:inline-flex;width:78px;height:14px;}
+  .stars__outline, .stars__fill{position:absolute;top:0;left:0;display:flex;gap:2px;}
+  .stars__fill{overflow:hidden;}
+  .stars svg{width:14px;height:14px;}
+  .stars__outline svg path{fill:none;stroke:var(--mute-2);stroke-width:1.4;}
+  .stars__fill svg path{fill:var(--amber);stroke:var(--amber);stroke-width:1.4;}
+
+  .hero__ctas{
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
+    opacity:0;transform:translateY(16px);
+    animation:riseIn 1s cubic-bezier(.19,1,.22,1) 0.75s forwards;
+  }
+
+  .wave{display:block;width:100%;position:relative;z-index:5;line-height:0;margin-top:-4px;}
+
+  /* ---------- MANIFESTO ---------- */
+  .manifesto{
+    background:var(--bg-alt);
+    padding:110px 20px;
+    text-align:center;
+    position:relative;
+  }
+  .manifesto__text{
+    font-family:'Unbounded',sans-serif;font-weight:700;
+    font-size:clamp(1.5rem,3.6vw,2.6rem);
+    max-width:840px;margin:0 auto;line-height:1.35;color:var(--steel);
+  }
+  .manifesto__text em{
+    font-style:normal;color:transparent;
+    background:linear-gradient(120deg, var(--water-soft), var(--violet) 60%, var(--amber));
+    -webkit-background-clip:text;background-clip:text;
+  }
+
+  /* ---------- SERVICES ---------- */
+  .services{background:var(--bg-alt);padding:40px 20px 130px;}
+  .services__head{
+    max-width:1180px;margin:0 auto 56px;
+    display:flex;flex-direction:column;gap:18px;
+  }
+  .services__title{
+    font-family:'Unbounded',sans-serif;font-weight:800;
+    font-size:clamp(2rem,4.2vw,3.2rem);letter-spacing:-0.01em;
+  }
+  .services__grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden;}
+  @media(max-width:900px){.services__grid{grid-template-columns:1fr;}}
+
+  .cat{
+    background:var(--panel);padding:44px 34px;
+    display:flex;flex-direction:column;gap:26px;
+  }
+  .cat__icon{
+    width:46px;height:46px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--panel-2);border:1px solid var(--line-strong);
+  }
+  .cat__icon svg{width:22px;height:22px;stroke:var(--water-soft);}
+  .cat--wash .cat__icon svg{stroke:var(--water-soft);}
+  .cat--detail .cat__icon svg{stroke:var(--violet);}
+  .cat--protect .cat__icon svg{stroke:var(--amber);}
+
+  .cat__name{font-family:'Unbounded',sans-serif;font-weight:700;font-size:1.15rem;}
+  .cat__list{display:flex;flex-direction:column;gap:0;}
+  .cat__item{
+    padding:13px 0;border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    font-size:0.95rem;color:var(--mute);
+    transition:color .2s ease, padding-left .2s ease;
+  }
+  .cat__item:hover{color:var(--text);padding-left:6px;}
+  .cat__item span:last-child{
+    font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--mute-2);flex-shrink:0;
+  }
+
+  /* ---------- LOCATION ---------- */
+  .location{background:var(--bg);padding:20px 20px 120px;}
+  .location__wrap{
+    max-width:1180px;margin:0 auto;
+    display:grid;grid-template-columns:1.1fr 0.9fr;gap:2px;
+    border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--line);
+  }
+  @media(max-width:900px){.location__wrap{grid-template-columns:1fr;}}
+  .location__map{background:var(--panel);min-height:420px;position:relative;}
+  .location__map iframe{width:100%;height:100%;min-height:420px;border:0;filter:grayscale(0.4) invert(0.92) contrast(0.9) brightness(0.95);}
+  .location__info{background:var(--panel);padding:48px 40px;display:flex;flex-direction:column;gap:30px;justify-content:center;}
+  .location__title{font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(1.6rem,3vw,2.1rem);}
+
+  .info-row{display:flex;gap:16px;align-items:flex-start;}
+  .info-row__icon{width:36px;height:36px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .info-row__icon svg{width:16px;height:16px;stroke:var(--water-soft);}
+  .info-row__label{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--mute-2);margin-bottom:4px;}
+  .info-row__value{font-size:1rem;color:var(--text);font-weight:600;line-height:1.5;}
+  .info-row__value a:hover{color:var(--water-soft);}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:#e8615f;display:inline-block;margin-right:8px;box-shadow:0 0 0 3px rgba(232,97,95,0.18);}
+  .status-dot.is-open{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,0.2);}
+
+  /* ---------- FOOTER / CTA ---------- */
+  .cta-band{
+    background:var(--bg-alt);
+    padding:110px 20px;text-align:center;position:relative;overflow:hidden;
+  }
+  .cta-band__title{
+    font-family:'Unbounded',sans-serif;font-weight:800;
+    font-size:clamp(1.8rem,4vw,3rem);margin-bottom:20px;
+  }
+  .cta-band__sub{color:var(--mute);max-width:480px;margin:0 auto 36px;font-size:1rem;}
+  .cta-band__actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+  footer{
+    background:var(--bg);padding:36px 20px;
+    display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;
+    border-top:1px solid var(--line);
+    max-width:1180px;margin:0 auto;
+    font-size:0.82rem;color:var(--mute-2);
+  }
+  footer .nav__mark{font-size:0.95rem;}
+
+  /* scroll reveal */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.19,1,.22,1), transform .8s cubic-bezier(.19,1,.22,1);}
+  .reveal.is-visible{opacity:1;transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    .streak{animation:none;}
+    .hero__title,.hero__sub,.hero__badges,.hero__ctas{animation:none;opacity:1;transform:none;}
+    .reveal{transition:none;opacity:1;transform:none;}
+    .curtain-line{animation:none;}
+    .drivingCar{animation:none;transform:translateX(650px);}
+    .car-dirty{animation:none;opacity:0;}
+    .car-clean{animation:none;opacity:1;}
+    .splash{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="noise"></div>
+
+<nav class="nav">
+  <div class="nav__mark">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 5 10.5 5 15A7 7 0 0 0 19 15C19 10.5 12 2 12 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    НІАГАРА
+  </div>
+  <div class="nav__actions">
+    <span class="nav__phone">050 310 4401</span>
+    <a class="btn btn--ghost" href="https://maps.google.com/maps?vet=10CAAQoqAOahcKEwiYtPPrruSVAxUAAAAAHQAAAAAQDg..i&amp;fvr=1&amp;pvq=Cg0vZy8xMWg3ZDl3ODZjIhgKEtC80LjQudC60LAgbmlhZ2FyYRACGAM&amp;lqi=ChLQvNC40LnQutCwIG5pYWdhcmFIy8H2xJ2vgIAIWiIQABABGAAYASIS0LzQuNC50LrQsCBuaWFnYXJhKgQIAhABkgEIY2FyX3dhc2g&amp;cs=1&amp;um=1&amp;ie=UTF-8&amp;fb=1&amp;gl=ua&amp;sa=X&amp;ftid=0x40d4cf93162e76f7:0x4c10a3cbfcbb7808" target="_blank" rel="noopener">Маршрут</a>
+    <a class="btn btn--solid" href="tel:+380503104401">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8C8 13.6 10.4 16 13.2 17.4L15.4 15.2C15.7 14.9 16.1 14.8 16.5 15C17.7 15.4 19 15.6 20.3 15.6C20.9 15.6 21.3 16 21.3 16.6V20.3C21.3 20.9 20.9 21.3 20.3 21.3C10.7 21.3 2.7 13.3 2.7 3.7C2.7 3.1 3.1 2.7 3.7 2.7H7.4C8 2.7 8.4 3.1 8.4 3.7C8.4 5 8.6 6.3 9 7.5C9.1 7.9 9 8.3 8.8 8.6L6.6 10.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      Подзвонити
+    </a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero__art" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <filter id="blurSoft"><feGaussianBlur stdDeviation="16"/></filter>
+        <filter id="blurMist"><feGaussianBlur stdDeviation="42"/></filter>
+        <filter id="blurGlow"><feGaussianBlur stdDeviation="14"/></filter>
+        <linearGradient id="carBodyClean" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#31424e"/>
+          <stop offset="100%" stop-color="#0d151b"/>
+        </linearGradient>
+        <linearGradient id="carBodyDirty" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4a4030"/>
+          <stop offset="100%" stop-color="#221d14"/>
+        </linearGradient>
+        <linearGradient id="streakGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7fe0ec" stop-opacity="0"/>
+          <stop offset="40%" stop-color="#7fe0ec" stop-opacity="0.55"/>
+          <stop offset="50%" stop-color="#7fe0ec" stop-opacity="0.9"/>
+          <stop offset="60%" stop-color="#7fe0ec" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#7fe0ec" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="curtainGlow" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#4fd8e8" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#4fd8e8" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#4fd8e8" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="glowCyan" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#bff3fa" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#bff3fa" stop-opacity="0"/>
+        </radialGradient>
+        <g id="carSilhouette">
+          <ellipse cx="860" cy="605" rx="440" ry="24" fill="#83e6f2" opacity="0.05"/>
+          <rect x="545" y="468" width="510" height="92" rx="46"/>
+          <path d="M655,470 C658,430 690,398 735,382 Q800,362 862,362 Q935,362 988,384 C1032,402 1056,438 1060,470 Z"/>
+          <path d="M700,468 C706,440 728,416 758,404 Q800,390 842,390 L842,468 Z" fill="#0a1116" opacity="0.55"/>
+          <path d="M848,390 Q900,390 942,406 C968,416 986,438 992,468 L848,468 Z" fill="#0a1116" opacity="0.55"/>
+          <circle cx="650" cy="562" r="46" fill="#0a1116" stroke="#31424c" stroke-width="2"/>
+          <circle cx="650" cy="562" r="26" fill="none" stroke="#4fd8e8" stroke-width="1.4" opacity="0.55"/>
+          <circle cx="978" cy="562" r="46" fill="#0a1116" stroke="#31424c" stroke-width="2"/>
+          <circle cx="978" cy="562" r="26" fill="none" stroke="#4fd8e8" stroke-width="1.4" opacity="0.55"/>
+          <ellipse cx="1070" cy="502" rx="14" ry="8" fill="#eafcff"/>
+          <ellipse cx="562" cy="504" rx="8" ry="6" fill="#e8b563" opacity="0.8"/>
+        </g>
+        <clipPath id="clipCar" clipPathUnits="userSpaceOnUse"><use href="#carSilhouette"/></clipPath>
+      </defs>
+
+      <ellipse cx="360" cy="230" rx="360" ry="90" fill="#4fd8e8" opacity="0.05" filter="url(#blurMist)"/>
+      <ellipse cx="1220" cy="180" rx="420" ry="100" fill="#8f83e0" opacity="0.045" filter="url(#blurMist)"/>
+      <ellipse cx="820" cy="140" rx="480" ry="70" fill="#e8b563" opacity="0.03" filter="url(#blurMist)"/>
+
+      <ellipse cx="860" cy="608" rx="200" ry="14" fill="none" stroke="#4fd8e8" stroke-width="1" opacity="0.18"/>
+      <ellipse cx="860" cy="608" rx="320" ry="20" fill="none" stroke="#4fd8e8" stroke-width="1" opacity="0.10"/>
+      <ellipse cx="860" cy="608" rx="440" ry="26" fill="none" stroke="#4fd8e8" stroke-width="1" opacity="0.06"/>
+
+      <circle cx="1078" cy="500" r="46" fill="url(#glowCyan)" filter="url(#blurGlow)"/>
+
+      <!-- waterfall curtain the car drives through -->
+      <rect x="700" y="0" width="220" height="900" fill="url(#curtainGlow)" opacity="0.35" filter="url(#blurMist)"/>
+      <g class="curtain-lines">
+        <rect class="curtain-line" x="742" y="-450" width="2" height="1800" fill="url(#streakGrad)" style="animation-duration:2.6s;animation-delay:-0.4s;"/>
+        <rect class="curtain-line" x="758" y="-450" width="2" height="1800" fill="url(#streakGrad)" style="animation-duration:3.1s;animation-delay:-1.2s;"/>
+        <rect class="curtain-line" x="774" y="-450" width="2" height="1800" fill="url(#streakGrad)" style="animation-duration:2.3s;animation-delay:-0.8s;"/>
+        <rect class="curtain-line" x="790" y="-450" width="2" height="1800" fill="url(#streakGrad)" style="animation-duration:2.9s;animation-delay:-2.1s;"/>
+        <rect class="curtain-line" x="806" y="-450" width="2" height="1800" fill="url(#streakGrad)" style="animation-duration:2.5s;animation-delay:-1.6s;"/>
+        <rect class="curtain-line" x="822" y="-450" width="2" height="1800" fill="url(#streakGrad)" style="animation-duration:3.3s;animation-delay:-0.3s;"/>
+        <rect class="curtain-line" x="838" y="-450" width="2" height="1800" fill="url(#streakGrad)" style="animation-duration:2.4s;animation-delay:-2.6s;"/>
+        <rect class="curtain-line" x="854" y="-450" width="2" height="1800" fill="url(#streakGrad)" style="animation-duration:2.8s;animation-delay:-1.1s;"/>
+        <rect class="curtain-line" x="870" y="-450" width="2" height="1800" fill="url(#streakGrad)" style="animation-duration:2.6s;animation-delay:-1.9s;"/>
+        <rect class="curtain-line" x="886" y="-450" width="2" height="1800" fill="url(#streakGrad)" style="animation-duration:3s;animation-delay:-0.6s;"/>
+      </g>
+
+      <!-- splash burst where the car meets the waterfall -->
+      <g class="splash">
+        <ellipse cx="812" cy="480" rx="60" ry="30" fill="none" stroke="#eafcff" stroke-width="2" opacity="0.5"/>
+        <circle cx="812" cy="480" r="6" fill="#eafcff"/>
+        <circle cx="790" cy="458" r="4" fill="#eafcff" opacity="0.85"/>
+        <circle cx="836" cy="502" r="4" fill="#eafcff" opacity="0.85"/>
+        <circle cx="770" cy="502" r="3" fill="#bff3fa" opacity="0.7"/>
+        <circle cx="856" cy="458" r="3" fill="#bff3fa" opacity="0.7"/>
+      </g>
+
+      <!-- reflection of the driving car -->
+      <g transform="translate(0,1216) scale(1,-1)" opacity="0.14" filter="url(#blurSoft)">
+        <g class="drivingCar">
+          <g class="car-dirty">
+            <use href="#carSilhouette" fill="url(#carBodyDirty)"/>
+            <g clip-path="url(#clipCar)">
+              <ellipse cx="620" cy="500" rx="34" ry="14" fill="#3a2f22" opacity="0.35"/>
+              <ellipse cx="900" cy="500" rx="40" ry="18" fill="#3a2f22" opacity="0.28"/>
+              <rect x="545" y="540" width="510" height="20" fill="#2a2318" opacity="0.4"/>
+            </g>
+          </g>
+          <g class="car-clean">
+            <use href="#carSilhouette" fill="url(#carBodyClean)"/>
+            <g clip-path="url(#clipCar)">
+              <rect x="560" y="465" width="500" height="10" fill="#eafcff" opacity="0.35" transform="rotate(-4 810 470)"/>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- the driving car -->
+      <g class="drivingCar">
+        <g class="car-dirty">
+          <use href="#carSilhouette" fill="url(#carBodyDirty)"/>
+          <g clip-path="url(#clipCar)">
+            <ellipse cx="620" cy="500" rx="34" ry="14" fill="#3a2f22" opacity="0.35"/>
+            <ellipse cx="760" cy="460" rx="50" ry="16" fill="#3a2f22" opacity="0.3"/>
+            <ellipse cx="900" cy="500" rx="40" ry="18" fill="#3a2f22" opacity="0.28"/>
+            <ellipse cx="1000" cy="470" rx="30" ry="14" fill="#3a2f22" opacity="0.32"/>
+            <rect x="545" y="540" width="510" height="20" fill="#2a2318" opacity="0.4"/>
+          </g>
+        </g>
+        <g class="car-clean">
+          <use href="#carSilhouette" fill="url(#carBodyClean)"/>
+          <g clip-path="url(#clipCar)">
+            <rect x="560" y="465" width="500" height="10" fill="#eafcff" opacity="0.35" transform="rotate(-4 810 470)"/>
+            <rect x="700" y="395" width="300" height="6" fill="#eafcff" opacity="0.4" transform="rotate(-6 850 398)"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="hero__scrim"></div>
+  <div class="streaks" id="streaks"></div>
+  <div class="hero__content">
+    <div class="eyebrow">ВОЛОДИМИРСЬКА, 49 · ПІДЗЕМНИЙ ПАРКІНГ · КИЇВ</div>
+    <h1 class="hero__title">НІАГАРА</h1>
+    <p class="hero__sub">Сила водоспаду для бездоганного вигляду вашого авто. Ручне миття, детейлінг і преміальний захист у самому центрі Києва.</p>
+    <div class="hero__badges">
+      <a class="rating-chip" href="https://www.google.com/search?q=%D0%BC%D0%B8%D0%B9%D0%BA%D0%B0+niagara&amp;oq=%D0%BC%D0%B8%D0%B9%D0%BA%D0%B0+nia&amp;gs_lcrp=EgZjaHJvbWUqBwgBECEYoAEyBggAEEUYOTIHCAEQIRigATIHCAIQIRifBdIBCTExMTAyajBqN6gCALACAA&amp;sourceid=chrome&amp;source=chrome.ob&amp;ie=UTF-8&amp;safe=active&amp;ssui=on" target="_blank" rel="noopener">
+        <span class="stars">
+          <span class="stars__outline">
+            <svg viewBox="0 0 20 20"><path d="M10 1L12.6 6.9L19 7.6L14.2 11.9L15.5 18.2L10 15L4.5 18.2L5.8 11.9L1 7.6L7.4 6.9Z"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M10 1L12.6 6.9L19 7.6L14.2 11.9L15.5 18.2L10 15L4.5 18.2L5.8 11.9L1 7.6L7.4 6.9Z"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M10 1L12.6 6.9L19 7.6L14.2 11.9L15.5 18.2L10 15L4.5 18.2L5.8 11.9L1 7.6L7.4 6.9Z"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M10 1L12.6 6.9L19 7.6L14.2 11.9L15.5 18.2L10 15L4.5 18.2L5.8 11.9L1 7.6L7.4 6.9Z"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M10 1L12.6 6.9L19 7.6L14.2 11.9L15.5 18.2L10 15L4.5 18.2L5.8 11.9L1 7.6L7.4 6.9Z"/></svg>
+          </span>
+          <span class="stars__fill" style="width:70%;">
+            <svg viewBox="0 0 20 20"><path d="M10 1L12.6 6.9L19 7.6L14.2 11.9L15.5 18.2L10 15L4.5 18.2L5.8 11.9L1 7.6L7.4 6.9Z"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M10 1L12.6 6.9L19 7.6L14.2 11.9L15.5 18.2L10 15L4.5 18.2L5.8 11.9L1 7.6L7.4 6.9Z"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M10 1L12.6 6.9L19 7.6L14.2 11.9L15.5 18.2L10 15L4.5 18.2L5.8 11.9L1 7.6L7.4 6.9Z"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M10 1L12.6 6.9L19 7.6L14.2 11.9L15.5 18.2L10 15L4.5 18.2L5.8 11.9L1 7.6L7.4 6.9Z"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M10 1L12.6 6.9L19 7.6L14.2 11.9L15.5 18.2L10 15L4.5 18.2L5.8 11.9L1 7.6L7.4 6.9Z"/></svg>
+          </span>
+        </span>
+        3.5 · 23 відгуки
+      </a>
+      <span class="rating-chip" id="heroStatusChip"><span class="status-dot" id="heroStatusDot"></span><span id="heroStatusText">Перевірка графіка…</span></span>
+    </div>
+    <div class="hero__ctas">
+      <a class="btn btn--solid" href="tel:+380503104401">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8C8 13.6 10.4 16 13.2 17.4L15.4 15.2C15.7 14.9 16.1 14.8 16.5 15C17.7 15.4 19 15.6 20.3 15.6C20.9 15.6 21.3 16 21.3 16.6V20.3C21.3 20.9 20.9 21.3 20.3 21.3C10.7 21.3 2.7 13.3 2.7 3.7C2.7 3.1 3.1 2.7 3.7 2.7H7.4C8 2.7 8.4 3.1 8.4 3.7C8.4 5 8.6 6.3 9 7.5C9.1 7.9 9 8.3 8.8 8.6L6.6 10.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        050 310 4401
+      </a>
+      <a class="btn btn--ghost" href="https://maps.google.com/maps?vet=10CAAQoqAOahcKEwiYtPPrruSVAxUAAAAAHQAAAAAQDg..i&amp;fvr=1&amp;pvq=Cg0vZy8xMWg3ZDl3ODZjIhgKEtC80LjQudC60LAgbmlhZ2FyYRACGAM&amp;lqi=ChLQvNC40LnQutCwIG5pYWdhcmFIy8H2xJ2vgIAIWiIQABABGAAYASIS0LzQuNC50LrQsCBuaWFnYXJhKgQIAhABkgEIY2FyX3dhc2g&amp;cs=1&amp;um=1&amp;ie=UTF-8&amp;fb=1&amp;gl=ua&amp;sa=X&amp;ftid=0x40d4cf93162e76f7:0x4c10a3cbfcbb7808" target="_blank" rel="noopener">
+        Прокласти маршрут
+      </a>
+    </div>
+  </div>
+
+  <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" style="position:absolute;bottom:-2px;left:0;">
+    <path d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,45 L1440,90 L0,90 Z" fill="#0c131a"></path>
+  </svg>
+</section>
+
+<section class="manifesto">
+  <p class="manifesto__text reveal">Наче водоспад, ми змиваємо все зайве — і залишаємо <em>бездоганний блиск</em>, гідний вашого авто.</p>
+</section>
+
+<section class="services" id="services">
+  <div class="services__head">
+    <div class="eyebrow reveal">ПОСЛУГИ</div>
+    <h2 class="services__title reveal">Повний цикл догляду — від миття до захисту</h2>
+  </div>
+
+  <div class="services__grid">
+    <div class="cat cat--wash reveal">
+      <div class="cat__icon">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 5 10.5 5 15A7 7 0 0 0 19 15C19 10.5 12 2 12 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="cat__name">Миття</div>
+      <ul class="cat__list">
+        <li class="cat__item">Безконтактне миття</li>
+        <li class="cat__item">Ручне миття</li>
+        <li class="cat__item">Прибирання пилососом</li>
+        <li class="cat__item">Дезінфекція салону</li>
+      </ul>
+    </div>
+
+    <div class="cat cat--detail reveal">
+      <div class="cat__icon">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="cat__name">Детейлінг</div>
+      <ul class="cat__list">
+        <li class="cat__item">Хімчистка салону</li>
+        <li class="cat__item">Обробка глиною</li>
+        <li class="cat__item">Полірування кузова</li>
+        <li class="cat__item">Професійне полірування</li>
+      </ul>
+    </div>
+
+    <div class="cat cat--protect reveal">
+      <div class="cat__icon">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5V11C4 16 7.5 20.5 12 22C16.5 20.5 20 16 20 11V5L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="cat__name">Захист</div>
+      <ul class="cat__list">
+        <li class="cat__item">Воскування автомобіля</li>
+        <li class="cat__item">Керамічне покриття</li>
+        <li class="cat__item">Чистка та захист дисків</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="location" id="location">
+  <div class="location__wrap reveal">
+    <div class="location__map">
+      <iframe src="https://www.google.com/maps?q=Volodymyrska+49+Kyiv+Ukraine&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div class="location__info">
+      <div class="location__title">Де нас знайти</div>
+
+      <div class="info-row">
+        <div class="info-row__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21C12 21 5 14.4 5 9.5A7 7 0 0 1 19 9.5C19 14.4 12 21 12 21Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.4" stroke="currentColor" stroke-width="1.6"/></svg></div>
+        <div>
+          <div class="info-row__label">Адреса</div>
+          <div class="info-row__value">вул. Володимирська, 49<br>Підземний паркінг, Київ, 01034</div>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-row__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8C8 13.6 10.4 16 13.2 17.4L15.4 15.2C15.7 14.9 16.1 14.8 16.5 15C17.7 15.4 19 15.6 20.3 15.6C20.9 15.6 21.3 16 21.3 16.6V20.3C21.3 20.9 20.9 21.3 20.3 21.3C10.7 21.3 2.7 13.3 2.7 3.7C2.7 3.1 3.1 2.7 3.7 2.7H7.4C8 2.7 8.4 3.1 8.4 3.7C8.4 5 8.6 6.3 9 7.5C9.1 7.9 9 8.3 8.8 8.6L6.6 10.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+        <div>
+          <div class="info-row__label">Телефон</div>
+          <div class="info-row__value"><a href="tel:+380503104401">050 310 4401</a></div>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-row__icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div>
+          <div class="info-row__label">Графік роботи</div>
+          <div class="info-row__value"><span class="status-dot" id="locStatusDot"></span><span id="locStatusText">Перевірка графіка…</span><br><span style="font-weight:400;color:var(--mute);font-size:0.85rem;">Щодня 08:00–19:00</span></div>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-row__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.6 8.4L21.5 9L16.2 13.5L17.8 20.3L12 16.7L6.2 20.3L7.8 13.5L2.5 9L9.4 8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+        <div>
+          <div class="info-row__label">Рейтинг</div>
+          <div class="info-row__value">3.5 з 5 · 23 відгуки на Google</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <h2 class="cta-band__title reveal">Готові повернути авто блиск?</h2>
+  <p class="cta-band__sub reveal">Зателефонуйте, щоб записатись, або прокладіть маршрут — ми на Володимирській, 49, з підземним паркінгом.</p>
+  <div class="cta-band__actions reveal">
+    <a class="btn btn--solid" href="tel:+380503104401">Подзвонити зараз</a>
+    <a class="btn btn--ghost" href="https://maps.google.com/maps?vet=10CAAQoqAOahcKEwiYtPPrruSVAxUAAAAAHQAAAAAQDg..i&amp;fvr=1&amp;pvq=Cg0vZy8xMWg3ZDl3ODZjIhgKEtC80LjQudC60LAgbmlhZ2FyYRACGAM&amp;lqi=ChLQvNC40LnQutCwIG5pYWdhcmFIy8H2xJ2vgIAIWiIQABABGAAYASIS0LzQuNC50LrQsCBuaWFnYXJhKgQIAhABkgEIY2FyX3dhc2g&amp;cs=1&amp;um=1&amp;ie=UTF-8&amp;fb=1&amp;gl=ua&amp;sa=X&amp;ftid=0x40d4cf93162e76f7:0x4c10a3cbfcbb7808" target="_blank" rel="noopener">Прокласти маршрут</a>
+  </div>
+</section>
+
+<footer>
+  <div class="nav__mark">
+    <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 2C12 2 5 10.5 5 15A7 7 0 0 0 19 15C19 10.5 12 2 12 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    НІАГАРА
+  </div>
+  <div>вул. Володимирська, 49, Київ · 050 310 4401</div>
+  <div>© 2026 Автомийка Ніагара</div>
+</footer>
+
+<script>
+  // falling water streaks
+  const streaksEl = document.getElementById('streaks');
+  const count = window.innerWidth < 700 ? 8 : 16;
+  for(let i=0;i<count;i++){
+    const s = document.createElement('div');
+    s.className = 'streak';
+    const left = (i / count) * 100 + (Math.random()*4 - 2);
+    const dur = 5 + Math.random()*6;
+    const delay = Math.random()*-8;
+    const opacity = 0.25 + Math.random()*0.5;
+    s.style.left = left + '%';
+    s.style.animationDuration = dur + 's';
+    s.style.animationDelay = delay + 's';
+    s.style.opacity = opacity;
+    streaksEl.appendChild(s);
+  }
+
+  // live open/closed status — daily 08:00–19:00, Europe/Kyiv time, re-checked every minute
+  function updateOpenStatus(){
+    const now = new Date();
+    const kyiv = new Date(now.toLocaleString('en-US', {timeZone:'Europe/Kyiv'}));
+    const minutesNow = kyiv.getHours() * 60 + kyiv.getMinutes();
+    const openAt = 8 * 60;
+    const closeAt = 19 * 60;
+    const isOpen = minutesNow >= openAt && minutesNow < closeAt;
+
+    let text;
+    if(isOpen){
+      text = 'Відкрито · зачиняється о 19:00';
+    } else if(minutesNow < openAt){
+      text = 'Зачинено · відчиняється сьогодні о 08:00';
+    } else {
+      text = 'Зачинено · відчиняється завтра о 08:00';
+    }
+
+    document.querySelectorAll('#heroStatusDot, #locStatusDot').forEach(dot => dot.classList.toggle('is-open', isOpen));
+    const heroText = document.getElementById('heroStatusText');
+    const locText = document.getElementById('locStatusText');
+    if(heroText) heroText.textContent = text;
+    if(locText) locText.textContent = text;
+  }
+  updateOpenStatus();
+  setInterval(updateOpenStatus, 60000);
+
+  // custom cursor (only for fine pointers, e.g. mouse/trackpad)
+  if(window.matchMedia('(pointer: fine)').matches){
+    document.body.classList.add('has-custom-cursor');
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mx = window.innerWidth/2, my = window.innerHeight/2;
+    let dx = mx, dy = my;
+    let rx = mx, ry = my;
+    let lastTime = performance.now();
+
+    window.addEventListener('mousemove', (e) => {
+      mx = e.clientX; my = e.clientY;
+    });
+
+    function loop(now){
+      const dt = Math.min(now - lastTime, 48);
+      lastTime = now;
+      // frame-rate independent smoothing: base is the fraction closed per 60fps frame
+      const dotEase = 1 - Math.pow(1 - 0.4, dt / 16.67);
+      const ringEase = 1 - Math.pow(1 - 0.09, dt / 16.67);
+      dx += (mx - dx) * dotEase;
+      dy += (my - dy) * dotEase;
+      rx += (mx - rx) * ringEase;
+      ry += (my - ry) * ringEase;
+      dot.style.transform = `translate(${dx}px, ${dy}px) translate(-50%,-50%)`;
+      ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%,-50%)`;
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    const hoverables = document.querySelectorAll('a, button, .btn, .cat, .rating-chip, .cta-band__actions, input, .cat__item');
+    hoverables.forEach(el => {
+      el.addEventListener('mouseenter', () => ring.classList.add('is-hover'));
+      el.addEventListener('mouseleave', () => ring.classList.remove('is-hover'));
+    });
+
+    window.addEventListener('mousedown', (e) => {
+      ring.classList.add('is-down');
+      const r = document.createElement('div');
+      r.className = 'ripple';
+      r.style.left = e.clientX + 'px';
+      r.style.top = e.clientY + 'px';
+      document.body.appendChild(r);
+      r.addEventListener('animationend', () => r.remove());
+    });
+    window.addEventListener('mouseup', () => ring.classList.remove('is-down'));
+  }
+
+  // scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.classList.add('is-visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.15});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
